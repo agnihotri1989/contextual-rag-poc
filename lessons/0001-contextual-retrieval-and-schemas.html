@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lesson 1: Contextual Retrieval &amp; schemas.py</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Lesson 0001 · RAG Fundamentals</p>
+      <h1>Contextual Retrieval &amp; <code>schemas.py</code></h1>
+      <p class="subtitle">Ek tukda apna matlab kabhi na khoye — aur code usse kaise store karta hai.</p>
+    </header>
+
+    <section>
+      <h2>1. Problem: Raw chunk apna matlab kho deta hai</h2>
+      <p>
+        Socho ek 100-page ki company report ko chhote-chhote tukdon (<strong>chunks</strong>) mein kaat diya gaya.
+        Search database mein dalne par ek chunk kuch aisa dikhta hai:
+      </p>
+
+      <div class="compare">
+        <div class="card">
+          <span class="tag raw">mode = "raw"</span>
+          <p><strong>"Iska revenue pichle saal se 20% badh gaya."</strong></p>
+          <p style="font-size:0.9rem;color:#5c5b55;margin-bottom:0;">
+            Problem: Na company ka naam hai, na saal ka. Agar user pooche <em>"Acme 2024 revenue"</em>, to yeh chunk miss ho sakta hai.
+          </p>
+        </div>
+        <div class="card">
+          <span class="tag">mode = "contextual"</span>
+          <p>
+            <em style="color:#2c5f4e;">[Yeh chunk Acme Corp ki 2024 Q2 report ke Financial Summary section se hai.]</em><br />
+            <strong>"Iska revenue pichle saal se 20% badh gaya."</strong>
+          </p>
+          <p style="font-size:0.9rem;color:#5c5b55;margin-bottom:0;">
+            Fix: LLM se 1–2 line ka <code>context_prefix</code> aage jod diya, taaki search engine ko poori kahani dikhe.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. <code>schemas.py</code>: Data ke 5 simple dibbe</h2>
+      <p>
+        File <code>src/contextual_rag_poc/schemas.py</code> koi AI logic nahi chalati — yeh sirf batati hai ki
+        data kis shape (blueprint) mein move karega:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Class / Type</th>
+            <th>Simple Matlab</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>IndexMode</code></td>
+            <td>Sirf ek tag: chunk <code>"raw"</code> hai ya <code>"contextual"</code>.</td>
+          </tr>
+          <tr>
+            <td><code>ChatTurn</code></td>
+            <td>Chat history ka ek message: <code>role</code> (<code>user</code> / <code>assistant</code>) + <code>content</code>.</td>
+          </tr>
+          <tr>
+            <td><code>ContextualChunk</code></td>
+            <td>Chunk ka record: <code>chunk_id</code>, <code>mode</code>, <code>raw_text</code>, LLM ka <code>context_prefix</code>, aur final <code>indexed_text</code>.</td>
+          </tr>
+          <tr>
+            <td><code>TransformedQuery</code></td>
+            <td>Query Transformation ka output: <code>standalone_query</code> + 1-line <code>reasoning</code>.</td>
+          </tr>
+          <tr>
+            <td><code>SearchHit</code></td>
+            <td>Search ka result: kaunsa <code>chunk_id</code> mila, kis <code>mode</code> se, kitna <code>score</code> (match strength), aur uska <code>indexed_text</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>3. Quick Check (Yaad hai kya?)</h2>
+
+      <div class="quiz-q" data-answer="1">
+        <p>Q1. <code>ContextualChunk</code> mein kaunsi field vector/search database mein save hoti hai?</p>
+        <div class="options">
+          <button class="opt-btn" onclick="check(this, 0)">raw_text field only</button>
+          <button class="opt-btn" onclick="check(this, 1)">indexed_text field</button>
+          <button class="opt-btn" onclick="check(this, 2)">chunk_id string only</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="quiz-q" data-answer="2">
+        <p>Q2. <code>SearchHit</code> mein <code>score</code> kya batata hai?</p>
+        <div class="options">
+          <button class="opt-btn" onclick="check(this, 0)">Total page count</button>
+          <button class="opt-btn" onclick="check(this, 1)">Total token cost</button>
+          <button class="opt-btn" onclick="check(this, 2)">Query match strength</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <div class="quiz-q" data-answer="0">
+        <p>Q3. Raw mode mein <code>context_prefix</code> ki value kya hoti hai?</p>
+        <div class="options">
+          <button class="opt-btn" onclick="check(this, 0)">Empty string ""</button>
+          <button class="opt-btn" onclick="check(this, 1)">Full doc summary</button>
+          <button class="opt-btn" onclick="check(this, 2)">User chat history</button>
+        </div>
+        <div class="feedback"></div>
+      </div>
+    </section>
+
+    <section class="note">
+      <strong>Primary source to read next:</strong> Anthropic's introduction to
+      <em>Contextual Retrieval</em> (search: "Introducing Contextual Retrieval Anthropic").
+      <br />
+      <strong>Questions?</strong> Kuch bhi clear na ho to seedha chat mein poochho — main aapka teacher hoon!
+    </section>
+
+    <footer>
+      Saved in <code>lessons/0001-contextual-retrieval-and-schemas.html</code> · Connected to <code>MISSION.md</code> &amp; <code>NOTES.md</code>.
+    </footer>
+  </main>
+
+  <script>
+    function check(btn, idx) {
+      const box = btn.closest('.quiz-q');
+      const correct = Number(box.dataset.answer);
+      const buttons = box.querySelectorAll('.opt-btn');
+      const fb = box.querySelector('.feedback');
+      buttons.forEach(b => b.classList.remove('correct', 'wrong'));
+      if (idx === correct) {
+        btn.classList.add('correct');
+        fb.textContent = 'Sahi jawab!';
+        fb.style.color = '#2c5f4e';
+      } else {
+        btn.classList.add('wrong');
+        fb.textContent = 'Ek baar upar table dekhkar phir try karo.';
+        fb.style.color = '#9b2c2c';
+      }
+    }
+  </script>
+</body>
+</html>
