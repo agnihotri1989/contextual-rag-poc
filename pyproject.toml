@@ -1,0 +1,23 @@
+[project]
+name = "contextual-rag-poc"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "agnihotri1989", email = "agnihotri.kshitiz@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=3.12.0",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "qdrant-client>=1.21.0",
+    "rich>=15.0.0",
+]
+
+[project.scripts]
+contextual-rag-poc = "contextual_rag_poc:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
